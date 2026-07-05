@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swiggy · DPDP Consent & Privacy — Clickable Prototype</title>
+<style>
+  :root{
+    --ink:#16130F; --ink-2:#4A443C; --ink-3:#8A8178;
+    --paper:#FFFFFF; --wash:#F6F3EE; --line:#EAE4DB;
+    --swiggy:#FC8019; --swiggy-dk:#E06A00; --swiggy-tint:#FFF2E6;
+    --trust:#0E8A6B; --trust-tint:#E7F5F0; --trust-dk:#0A6E55;
+    --danger:#D64545; --danger-tint:#FDECEC;
+    --shadow:0 8px 30px rgba(22,19,15,.12);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #FFF3E6 0%, transparent 55%),
+      radial-gradient(1000px 700px at 110% 10%, #E9F6F1 0%, transparent 50%),
+      #EFEAE3;
+    color:var(--ink); min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:13px;background:var(--swiggy);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;box-shadow:0 6px 16px rgba(252,128,25,.4)}
+  .brand h1{font-size:19px;letter-spacing:-.02em}
+  .brand p{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+  .seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;box-shadow:0 2px 8px rgba(22,19,15,.05)}
+  .seg button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--ink-2);cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--ink);color:#fff}
+
+  /* ---------- layout ---------- */
+  .stage{display:grid;grid-template-columns:266px 1fr;gap:26px;align-items:start}
+  @media(max-width:900px){.stage{grid-template-columns:1fr}}
+
+  /* flow rail */
+  .rail{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(22,19,15,.05);position:sticky;top:18px}
+  .rail h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:6px 6px 10px}
+  .flowlist{display:flex;flex-direction:column;gap:2px;max-height:66vh;overflow:auto}
+  .flowlist button{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:8px 9px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink-2);width:100%}
+  .flowlist button:hover{background:var(--wash)}
+  .flowlist button.on{background:var(--swiggy-tint);color:var(--ink);font-weight:600}
+  .flowlist .num{width:22px;height:22px;border-radius:7px;background:var(--wash);color:var(--ink-3);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+  .flowlist button.on .num{background:var(--swiggy);color:#fff}
+  .flowlist .grp{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:12px 8px 4px;font-weight:700}
+
+  /* phone stage */
+  .phoneCol{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .phone{
+    width:390px;height:820px;background:#000;border-radius:52px;padding:13px;
+    box-shadow:0 40px 80px -20px rgba(22,19,15,.45),0 0 0 2px rgba(255,255,255,.5) inset;
+    position:relative;flex:none;
+  }
+  .notch{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:128px;height:30px;background:#000;border-radius:16px;z-index:40}
+  .screen{width:100%;height:100%;background:var(--paper);border-radius:40px;overflow:hidden;position:relative}
+  .statusbar{height:46px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 6px;font-size:13px;font-weight:600;color:var(--ink)}
+  .statusbar.dark{color:#fff}
+  .view{position:absolute;inset:46px 0 0 0;overflow-y:auto;overflow-x:hidden}
+  .view::-webkit-scrollbar{width:0}
+
+  .caption{max-width:390px;text-align:center;color:var(--ink-2);font-size:13px;line-height:1.55;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:0 2px 10px rgba(22,19,15,.05)}
+  .caption b{color:var(--ink)}
+  .navhint{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .chip{font-size:11.5px;background:#fff;border:1px solid var(--line);padding:5px 11px;border-radius:20px;color:var(--ink-2)}
+  .chip b{color:var(--trust-dk)}
+
+  /* ---------- shared screen UI ---------- */
+  .pad{padding:8px 22px 30px}
+  .h1{font-size:26px;line-height:1.18;letter-spacing:-.02em;font-weight:800}
+  .h2{font-size:20px;letter-spacing:-.01em;font-weight:800}
+  .sub{color:var(--ink-2);font-size:14.5px;line-height:1.5;margin-top:8px}
+  .tiny{font-size:12px;color:var(--ink-3);line-height:1.5}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:15px;padding:16px;font-size:15.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .12s ease,filter .12s ease}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--swiggy);color:#fff;box-shadow:0 10px 22px -6px rgba(252,128,25,.55)}
+  .btn.primary:hover{filter:brightness(1.03)}
+  .btn.trust{background:var(--trust);color:#fff;box-shadow:0 10px 22px -6px rgba(14,138,107,.5)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn.dangeroutline{background:#fff;color:var(--danger);border:1.5px solid #F2C9C9}
+  .btn.danger{background:var(--danger);color:#fff}
+  .btn.sm{padding:12px;font-size:14px;border-radius:12px}
+  .linkbtn{background:none;border:0;color:var(--swiggy-dk);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;padding:8px}
+  .stack{display:flex;flex-direction:column;gap:11px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(22,19,15,.04)}
+  .row{display:flex;align-items:flex-start;gap:13px}
+  .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;font-size:20px}
+  .ic.orange{background:var(--swiggy-tint)}
+  .ic.trust{background:var(--trust-tint)}
+  .ic.grey{background:var(--wash)}
+  .rowtitle{font-weight:700;font-size:15px}
+  .rowsub{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.5}
+
+  /* toggle switch */
+  .toggle{width:48px;height:28px;border-radius:20px;background:#DAD3C8;position:relative;flex:none;cursor:pointer;transition:background .18s ease}
+  .toggle .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .18s ease}
+  .toggle.on{background:var(--trust)}
+  .toggle.on .knob{left:23px}
+  .toggle.locked{background:var(--trust);opacity:.55;cursor:not-allowed}
+  .lockchip{font-size:10px;font-weight:700;color:var(--trust-dk);background:var(--trust-tint);padding:3px 8px;border-radius:20px}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:20px}
+  .pill.trust{background:var(--trust-tint);color:var(--trust-dk)}
+  .pill.orange{background:var(--swiggy-tint);color:var(--swiggy-dk)}
+  .pill.grey{background:var(--wash);color:var(--ink-2)}
+
+  .progress{display:flex;gap:6px;padding:14px 22px 2px}
+  .progress span{height:5px;border-radius:4px;flex:1;background:var(--line)}
+  .progress span.done{background:var(--swiggy)}
+  .progress span.now{background:var(--swiggy);opacity:.5}
+
+  .foot{position:absolute;bottom:0;left:0;right:0;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,#fff 72%,rgba(255,255,255,0));backdrop-filter:blur(2px)}
+  .center{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .expand{border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px}
+
+  .banner{display:flex;gap:10px;align-items:flex-start;background:var(--trust-tint);border:1px solid #CDE9E0;border-radius:13px;padding:12px 14px}
+  .banner.warn{background:#FFF6E6;border-color:#F5DFB0}
+  .banner .bi{font-size:17px}
+  .banner p{font-size:12.5px;color:var(--ink-2);line-height:1.5}
+
+  /* splash */
+  .splash{position:absolute;inset:0;background:linear-gradient(160deg,#FC8019 0%,#E85D00 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:20px}
+  .splash .mark{width:92px;height:92px;border-radius:26px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:46px;backdrop-filter:blur(4px)}
+  .splash h2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+  .splash .tag{font-size:14px;opacity:.92;display:flex;align-items:center;gap:7px}
+  .load{width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.3);overflow:hidden;position:absolute;bottom:96px}
+  .load i{display:block;height:100%;width:40%;background:#fff;border-radius:4px;animation:ld 1.3s infinite ease-in-out}
+  @keyframes ld{0%{margin-left:-40%}100%{margin-left:100%}}
+
+  /* otp */
+  .otpwrap{display:flex;gap:10px;justify-content:center;margin:8px 0}
+  .otpwrap .d{width:48px;height:56px;border:1.5px solid var(--line);border-radius:13px;display:grid;place-items:center;font-size:22px;font-weight:800}
+  .otpwrap .d.f{border-color:var(--swiggy);background:var(--swiggy-tint)}
+
+  .modal{position:absolute;inset:0;background:rgba(22,19,15,.45);display:flex;align-items:flex-end;z-index:30;animation:fade .2s ease}
+  .sheet{width:100%;background:#fff;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + env(safe-area-inset-bottom));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+  .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 16px}
+  @keyframes fade{from{opacity:0}}
+  @keyframes up{from{transform:translateY(100%)}}
+  @keyframes pop{from{transform:scale(.9);opacity:0}}
+
+  .successmark{width:92px;height:92px;border-radius:50%;background:var(--trust-tint);display:grid;place-items:center;font-size:46px;color:var(--trust);animation:pop .3s ease}
+  .os{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:26px;z-index:35;animation:fade .2s}
+  .oscard{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:300px;text-align:center}
+  .oscard h4{font-size:16px;margin-bottom:6px}
+  .oscard p{font-size:13px;color:var(--ink-2);line-height:1.5;margin-bottom:16px}
+  .osrow{display:flex;border-top:1px solid var(--line)}
+  .osrow button{flex:1;border:0;background:none;padding:13px;font-weight:700;font-size:14.5px;color:var(--swiggy-dk);cursor:pointer;font-family:inherit}
+  .osrow button+button{border-left:1px solid var(--line)}
+  .osrow button.mute{color:var(--ink-3);font-weight:600}
+
+  /* dashboard tiles */
+  .tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px -8px rgba(22,19,15,.18)}
+  .tile .arw{margin-left:auto;color:var(--ink-3);font-size:20px}
+
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv .l{font-size:14px;font-weight:600}
+  .kv .r{font-size:13px;color:var(--ink-2)}
+
+  /* internal dashboard */
+  .dash{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+  .dashhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+  .dashhead h2{font-size:20px;letter-spacing:-.01em}
+  .dashhead .filters{display:flex;gap:8px}
+  .dashhead .filters span{font-size:12px;background:var(--wash);border:1px solid var(--line);padding:6px 12px;border-radius:9px;color:var(--ink-2);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--wash);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi .lbl{font-size:11.5px;color:var(--ink-3);font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  .kpi .val{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:8px}
+  .kpi .dlt{font-size:12px;font-weight:700;margin-top:5px}
+  .up{color:var(--trust-dk)} .down{color:var(--danger)}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.charts{grid-template-columns:1fr}}
+  .chartcard{border:1px solid var(--line);border-radius:14px;padding:16px}
+  .chartcard h4{font-size:13.5px;margin-bottom:3px}
+  .chartcard .cd{font-size:11.5px;color:var(--ink-3);margin-bottom:14px}
+  svg{display:block;width:100%;overflow:visible}
+  .legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap}
+  .legend span{font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Swiggy · Privacy & Consent</h1>
+        <p>DPDP Act 2023 — clickable prototype &nbsp;·&nbsp; tap the buttons to walk the flow</p>
+      </div>
+    </div>
+    <div class="seg" id="modeSeg">
+      <button class="on" data-mode="app">📱 Consumer App</button>
+      <button data-mode="dash">📊 Internal Dashboard</button>
+    </div>
+  </div>
+
+  <!-- APP MODE -->
+  <div class="stage" id="appStage">
+    <aside class="rail">
+      <h3>Flow map — 16 screens</h3>
+      <div class="flowlist" id="flowlist"></div>
+    </aside>
+    <div class="phoneCol">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar" id="statusbar"><span>9:41</span><span>5G &nbsp;·&nbsp; 100%</span></div>
+          <div class="view" id="view"></div>
+        </div>
+      </div>
+      <div class="caption" id="caption"></div>
+      <div class="navhint" id="navhint"></div>
+    </div>
+  </div>
+
+  <!-- DASH MODE -->
+  <div id="dashStage" style="display:none"></div>
+</div>
+
+<script>
+/* ============================================================
+   PROTOTYPE ENGINE
+   ============================================================ */
+const state = {
+  loc:false, locMode:'while', locPrecise:true,
+  personalize:true, marketing:false, thirdparty:false,
+  push:false, sms:false, email:false, whatsapp:false,
+  age:'adult'
+};
+let current = 'splash';
+
+const SCREENS = {}; // id -> {group,title,caption,nav[],render()}
+
+/* ---- helpers ---- */
+const el = (h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;};
+function go(id){ current=id; paint(); }
+function toggle(key){ state[key]=!state[key]; paint(); }
+function setLoc(mode){ state.loc=true; state.locMode=mode; }
+
+/* status bar theme per screen */
+const DARK_STATUS = new Set(['splash']);
+
+/* progress dots for onboarding */
+function prog(step){ // step 1..6
+  let s=''; for(let i=1;i<=6;i++){ s+=`<span class="${i<step?'done':i===step?'now':''}"></span>`;} 
+  return `<div class="progress">${s}</div>`;
+}
+
+/* reusable toggle row */
+function trow(icon,tone,title,sub,key,locked){
+  const on = key==='__on'? true : state[key];
+  const t = locked
+    ? `<div class="toggle locked"><span class="knob"></span></div>`
+    : `<div class="toggle ${on?'on':''}" onclick="toggle('${key}')"><span class="knob"></span></div>`;
+  return `<div class="card"><div class="row">
+      <div class="ic ${tone}">${icon}</div>
+      <div style="flex:1">
+        <div class="rowtitle">${title} ${locked?'<span class="lockchip">Required</span>':''}</div>
+        <div class="rowsub">${sub}</div>
+      </div>${t}</div></div>`;
+}
+
+/* ============================================================
+   SCREEN DEFINITIONS
+   ============================================================ */
+
+SCREENS.splash = {group:'Onboarding',title:'01 · Splash',
+  caption:`<b>Splash.</b> Brand load, ~1.2s auto-advance. No data collected yet — nothing fires before consent. Sets the "privacy-first" tone from frame one.`,
+  nav:[['Enter app','login','primary']],
+  render:()=>`<div class="splash">
+     <div class="mark">🍔</div>
+     <h2>Swiggy</h2>
+     <div class="tag">🔒 Your data, your rules</div>
+     <div class="load"><i></i></div>
+   </div>`};
+
+SCREENS.login = {group:'Onboarding',title:'02 · Login',
+  caption:`<b>Login (phone-first).</b> Only the phone number needed to authenticate — <b>data minimization</b> in action. Legal links are visible <i>before</i> any tap, satisfying the DPDP <b>notice-before-consent</b> rule.`,
+  nav:[['Send OTP','otp','primary']],
+  render:()=>`<div class="pad">
+    <div style="height:34px"></div>
+    <div class="h1">Enter your<br>phone number</div>
+    <div class="sub">We'll text a one-time code to verify it's you. That's all we need to get started.</div>
+    <div style="height:26px"></div>
+    <div class="card" style="display:flex;align-items:center;gap:10px;padding:6px 14px">
+      <span style="font-weight:700;color:var(--ink-2)">🇮🇳 +91</span>
+      <div style="width:1px;height:26px;background:var(--line)"></div>
+      <div style="font-size:18px;font-weight:700;letter-spacing:.08em">98765 43210</div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="banner"><span class="bi">🔒</span><p>We ask for the minimum to sign you in. You choose what else to share on the next screens.</p></div>
+    <div class="foot">
+      <button class="btn primary" onclick="go('otp')">Send OTP</button>
+      <p class="tiny center" style="margin-top:10px">By continuing you agree to our <b style="color:var(--swiggy-dk)">Terms</b>. See how we handle data in the <b style="color:var(--swiggy-dk)">Privacy Notice</b>.</p>
+    </div>
+  </div>`};
+
+SCREENS.otp = {group:'Onboarding',title:'03 · Verify OTP',
+  caption:`<b>OTP verify.</b> Standard auth step. Auto-reads SMS where allowed. On success we route into the <b>DPDP Consent Notice</b> — consent is collected up-front, not buried in settings.`,
+  nav:[['Verify → Notice','notice','primary']],
+  render:()=>`<div class="pad">
+    <div style="height:34px"></div>
+    <div class="h1">Verify your<br>number</div>
+    <div class="sub">Enter the 6-digit code sent to <b>+91 98765 43210</b> · <span style="color:var(--swiggy-dk);font-weight:700">Edit</span></div>
+    <div style="height:26px"></div>
+    <div class="otpwrap">
+      <div class="d f">4</div><div class="d f">2</div><div class="d f">9</div>
+      <div class="d">·</div><div class="d">·</div><div class="d">·</div>
+    </div>
+    <p class="tiny center">Didn't get it? <b style="color:var(--swiggy-dk)">Resend in 0:24</b></p>
+    <div class="foot">
+      <button class="btn primary" onclick="go('notice')">Verify</button>
+    </div>
+  </div>`};
+
+SCREENS.notice = {group:'Consent',title:'04 · DPDP Consent Notice',
+  caption:`<b>Consent Notice (§5, §6 DPDP).</b> Plain-language, itemised: <b>what</b> we collect, <b>why</b>, and <b>your rights</b> — all before you tap. Expandable rows keep it scannable but complete. This replaces today's buried, bundled T&C wall.`,
+  nav:[['Review choices','purpose','primary'],['Accept essentials only','__essentials','ghost']],
+  render:()=>`${prog(1)}<div class="pad">
+    <span class="pill trust">🔒 DPDP Act 2023 · Data Principal notice</span>
+    <div class="h1" style="margin-top:12px">How Swiggy uses<br>your data</div>
+    <div class="sub">In plain English. You decide what to share — you can change any of this later in <b>Privacy Centre</b>.</div>
+    <div style="height:18px"></div>
+    ${noticeRow('📞','What we always need','Phone, delivery address & order details — to actually take and deliver your order. Without this the app can\'t function.','pill trust','Required')}
+    ${noticeRow('📍','Location','To find nearby restaurants & track delivery. You control precision & timing.','pill grey','Your choice')}
+    ${noticeRow('✨','Personalisation','Order history to suggest food you\'ll like and reorder faster.','pill grey','Your choice')}
+    ${noticeRow('🔔','Offers & marketing','Deals via push, SMS, email or WhatsApp — only the channels you pick.','pill grey','Your choice')}
+    ${noticeRow('🤝','Partner sharing','Sharing needed data with restaurants, delivery partners & payment providers to complete orders.','pill grey','Purpose-limited')}
+    <div style="height:8px"></div>
+    <div class="banner"><span class="bi">⚖️</span><p><b>Your rights:</b> access, correct, download or delete your data, and withdraw consent anytime — as easily as you gave it. Complaints go to the Data Protection Board of India.</p></div>
+    <div class="foot">
+      <button class="btn primary" onclick="go('purpose')">Review & choose what to share</button>
+      <button class="btn ghost sm" style="margin-top:9px" onclick="acceptEssentials()">Continue with essentials only</button>
+    </div>
+  </div>`};
+function noticeRow(ic,t,s,pillCls,pillTxt){
+  return `<div class="card" style="margin-bottom:10px"><div class="row">
+    <div class="ic ${pillCls.includes('trust')?'trust':'grey'}">${ic}</div>
+    <div style="flex:1"><div class="rowtitle" style="display:flex;justify-content:space-between;gap:8px">${t}<span class="${pillCls}" style="align-self:flex-start">${pillTxt}</span></div>
+    <div class="rowsub">${s}</div></div></div></div>`;
+}
+function acceptEssentials(){ state.personalize=false;state.marketing=false;state.thirdparty=false;state.loc=false; go('agegate'); }
+
+SCREENS.purpose = {group:'Consent',title:'05 · Purpose-based consent',
+  caption:`<b>Purpose selection (§6 — free, specific, informed).</b> Consent is grouped <i>by purpose</i>, never bundled into one checkbox. Each purpose says exactly what it unlocks, so "specific & informed" is real, not a formality.`,
+  nav:[['Continue','location','primary']],
+  render:()=>`${prog(2)}<div class="pad">
+    <div class="h2">What should we use your data for?</div>
+    <div class="sub">Toggle each purpose on or off. Nothing is pre-bundled — turn on only what you want.</div>
+    <div style="height:16px"></div>
+    ${trow('🛵','trust','Take & deliver your orders','Contact, address & order history to fulfil and support orders.','__on',true)}
+    ${trow('✨','orange','Personalise my experience','Reorder faster, get suggestions based on what you like.','personalize',false)}
+    ${trow('🤝','grey','Share with service partners','Restaurants, riders & payment providers — only data needed per order.','thirdparty',false)}
+    ${trow('🔔','grey','Show me offers & deals','You\'ll pick channels next.','marketing',false)}
+    <div style="height:6px"></div>
+    <p class="tiny">Turning a purpose off never blocks your ability to order. You can change these anytime.</p>
+    <div class="foot"><button class="btn primary" onclick="go('location')">Continue</button></div>
+  </div>`};
+
+SCREENS.location = {group:'Consent',title:'06 · Location permission',
+  caption:`<b>Location — in-app rationale before the OS prompt.</b> We explain <i>why</i> and offer <b>precise vs approximate</b> and <b>while-using vs always</b>, so the grant is genuinely informed. The native dialog only appears after the user chooses.`,
+  nav:[['Precise · while using','__loc_precise','trust'],['Approximate only','__loc_approx','ghost'],['Not now','marketing','ghost']],
+  render:()=>`${prog(3)}<div class="pad">
+    <div class="center">
+      <div class="ic trust" style="width:72px;height:72px;font-size:34px;border-radius:22px;margin-top:8px">📍</div>
+      <div class="h2" style="margin-top:16px">Find food near you</div>
+      <div class="sub">Location helps us show nearby restaurants and let you track your rider on the map. You're always in control of how much we see.</div>
+    </div>
+    <div style="height:18px"></div>
+    <div class="card" style="margin-bottom:10px">
+      <div class="row"><div class="ic trust">🎯</div><div style="flex:1">
+        <div class="rowtitle">Precise · only while using the app</div>
+        <div class="rowsub">Best for accurate delivery & live tracking. We never track you in the background.</div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="ic grey">🗺️</div><div style="flex:1">
+        <div class="rowtitle">Approximate location</div>
+        <div class="rowsub">Enough to browse your area, with less precision shared.</div>
+      </div></div>
+    </div>
+    <div class="foot">
+      <button class="btn trust" onclick="askOS('precise')">Allow precise · while using</button>
+      <button class="btn ghost sm" style="margin-top:9px" onclick="askOS('approx')">Use approximate only</button>
+      <button class="linkbtn" style="display:block;margin:6px auto 0" onclick="go('marketing')">Not now — I'll set my address manually</button>
+    </div>
+  </div>`};
+function askOS(kind){ SCREENS.location._os=kind; paint(); }
+
+SCREENS.marketing = {group:'Consent',title:'07 · Offers & notifications',
+  caption:`<b>Marketing consent — unbundled by channel (§6).</b> Push, SMS, email and WhatsApp are separate opt-ins, all <b>off by default</b> (no pre-ticked boxes). Consent is a clear affirmative act, exactly as the Act requires.`,
+  nav:[['Continue','agegate','primary']],
+  render:()=>`${prog(4)}<div class="pad">
+    <div class="h2">How should we send offers?</div>
+    <div class="sub">All off by default. Pick only the channels you actually want — switch any off later in one tap.</div>
+    <div style="height:16px"></div>
+    ${trow('🔔','orange','Push notifications','Order-time deals & restaurant drops.','push',false)}
+    ${trow('💬','orange','SMS','Coupon codes & reminders by text.','sms',false)}
+    ${trow('✉️','orange','Email','Weekly picks & bigger campaigns.','email',false)}
+    ${trow('🟢','orange','WhatsApp','Offers on WhatsApp (separate consent).','whatsapp',false)}
+    <div style="height:6px"></div>
+    <div class="banner"><span class="bi">✅</span><p>Order updates (like "rider arriving") are always on — they're part of the service, not marketing.</p></div>
+    <div class="foot"><button class="btn primary" onclick="go('agegate')">Continue</button></div>
+  </div>`};
+
+SCREENS.agegate = {group:'Consent',title:'08 · Age check (children\'s data)',
+  caption:`<b>Age assurance (§9 — children).</b> If the user is under 18, we branch to <b>verifiable parental consent</b> and switch off tracking, personalised ads & behavioural profiling for that account. This is a hard DPDP requirement, not a nicety.`,
+  nav:[['I\'m 18 or older','home','primary'],['I\'m under 18','__minor','ghost']],
+  render:()=>`${prog(5)}<div class="pad">
+    <div class="center"><div class="ic orange" style="width:66px;height:66px;font-size:30px;border-radius:20px;margin-top:6px">🎂</div>
+    <div class="h2" style="margin-top:14px">Quick age check</div>
+    <div class="sub">India's DPDP Act gives extra protection to users under 18. This helps us apply the right settings for you.</div></div>
+    <div style="height:20px"></div>
+    <div class="card tile" onclick="go('home')"><div class="ic trust">🧑</div><div style="flex:1"><div class="rowtitle">I'm 18 or older</div><div class="rowsub">Standard experience with the choices you just made.</div></div><span class="arw">›</span></div>
+    <div style="height:11px"></div>
+    <div class="card tile" onclick="go('parental')"><div class="ic grey">🧒</div><div style="flex:1"><div class="rowtitle">I'm under 18</div><div class="rowsub">We'll ask a parent/guardian to consent and turn off ad tracking.</div></div><span class="arw">›</span></div>
+    <div class="foot"><p class="tiny center">We estimate age at the account level and re-verify if signals disagree, keeping checks light for adults.</p></div>
+  </div>`};
+
+SCREENS.parental = {group:'Consent',title:'08b · Parental consent',
+  caption:`<b>Verifiable parental consent path.</b> For minors, a guardian confirms via a verified channel; personalised advertising and behavioural tracking are <b>disabled and locked</b>. Shows the reviewer you handled the hardest DPDP clause explicitly.`,
+  nav:[['Send request to guardian','home','primary'],['Back','agegate','ghost']],
+  render:()=>`<div class="pad">
+    <div style="height:10px"></div>
+    <span class="pill trust">🛡️ Under-18 protection active</span>
+    <div class="h2" style="margin-top:12px">Get a parent's consent</div>
+    <div class="sub">We'll send a verification request to your parent or guardian. Until they approve, we keep tracking and ad personalisation switched off.</div>
+    <div style="height:18px"></div>
+    <div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:12px"><span style="font-weight:700;color:var(--ink-2)">🇮🇳 +91</span><div style="width:1px;height:24px;background:var(--line)"></div><div style="font-weight:700;letter-spacing:.06em;color:var(--ink-3)">Guardian's phone number</div></div>
+    <div class="stack">
+      <div class="banner"><span class="bi">🚫</span><p><b>Locked off for this account:</b> behavioural tracking, personalised ads, and third-party ad sharing.</p></div>
+      <div class="banner warn"><span class="bi">⏳</span><p>Guardian gets a one-time link to approve. We verify it's an adult before activating anything optional.</p></div>
+    </div>
+    <div class="foot">
+      <button class="btn primary" onclick="go('home')">Send request to guardian</button>
+      <button class="linkbtn" style="display:block;margin:6px auto 0" onclick="go('agegate')">Back</button>
+    </div>
+  </div>`};
+
+SCREENS.home = {group:'App',title:'09 · Home (consent applied)',
+  caption:`<b>Home.</b> Onboarding done in ≤6 taps. A persistent <b>Privacy</b> entry point lives in the profile — rights aren't hidden. The state you chose is already reflected (e.g. personalised rail only if you opted in).`,
+  nav:[['Open Privacy Centre','dashboard','primary']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="tiny">Deliver to · Home</div><div style="font-weight:800;font-size:16px">Koramangala, Bengaluru ▾</div></div>
+      <div class="ic trust" style="cursor:pointer" onclick="go('dashboard')">🛡️</div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card" style="display:flex;align-items:center;gap:10px;background:var(--wash)"><span>🔎</span><span style="color:var(--ink-3);font-weight:600">Search for 'biryani'</span></div>
+    <div style="height:16px"></div>
+    <div class="tile" style="background:var(--trust-tint);border-color:#CDE9E0" onclick="go('dashboard')">
+      <div class="ic trust">🔒</div>
+      <div style="flex:1"><div class="rowtitle">You're in control of your data</div><div class="rowsub">Manage permissions, download or delete data anytime.</div></div>
+      <span class="arw">›</span>
+    </div>
+    <div style="height:18px"></div>
+    <div class="h2" style="font-size:17px">${state.personalize?'Because you loved · Reorder':'Popular near you'}</div>
+    <div style="display:flex;gap:12px;margin-top:12px">
+      ${foodCard('🍛','Meghana Foods','Biryani · 4.5 ★')}
+      ${foodCard('🍕','Pizza Bakery','Italian · 4.3 ★')}
+    </div>
+    <div style="height:12px"></div>
+    <div style="display:flex;gap:12px">
+      ${foodCard('🥘','Truffles','American · 4.4 ★')}
+      ${foodCard('🍰','Glen\'s Bakehouse','Desserts · 4.6 ★')}
+    </div>
+    <div style="height:8px"></div>
+    <p class="tiny center" style="margin-top:6px">${state.marketing?'Offers on: '+activeChannels():'Marketing off — you\'ll only get order updates.'}</p>
+    <div class="foot"><button class="btn ghost" onclick="go('dashboard')">🛡️ Open Privacy Centre</button></div>
+  </div>`};
+function foodCard(e,n,m){return `<div class="card" style="flex:1;padding:0;overflow:hidden"><div style="height:70px;background:var(--wash);display:grid;place-items:center;font-size:34px">${e}</div><div style="padding:10px"><div style="font-weight:700;font-size:13.5px">${n}</div><div class="tiny">${m}</div></div></div>`;}
+function activeChannels(){const a=[];if(state.push)a.push('Push');if(state.sms)a.push('SMS');if(state.email)a.push('Email');if(state.whatsapp)a.push('WhatsApp');return a.length?a.join(', '):'none selected';}
+
+SCREENS.dashboard = {group:'Data Rights Centre',title:'10 · Privacy Centre (hub)',
+  caption:`<b>Data Rights Centre — the DPDP self-service hub.</b> One screen surfaces every Data Principal right: manage permissions, data sharing, notifications, <b>download</b>, <b>withdraw</b>, <b>delete</b>. Nothing requires emailing support.`,
+  nav:[['Manage permissions','permissions','ghost'],['Withdraw consent','withdraw','ghost'],['Download data','download','ghost'],['Delete account','delete','dangeroutline']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="linkbtn" onclick="go('home')" style="padding:0">‹</span><div class="h2">Privacy Centre</div></div>
+    <div class="sub">Everything about your data in one place. Every action here is self-service and takes effect right away.</div>
+    <div style="height:16px"></div>
+    <div class="tile" onclick="go('permissions')"><div class="ic trust">🎚️</div><div style="flex:1"><div class="rowtitle">Manage permissions</div><div class="rowsub">Location, personalisation, partner sharing</div></div><span class="arw">›</span></div>
+    <div style="height:10px"></div>
+    <div class="tile" onclick="go('permissions')"><div class="ic orange">🔔</div><div style="flex:1"><div class="rowtitle">Notifications & offers</div><div class="rowsub">${activeChannels()==='none selected'?'All channels off':activeChannels()}</div></div><span class="arw">›</span></div>
+    <div style="height:10px"></div>
+    <div class="tile" onclick="go('permissions')"><div class="ic grey">🤝</div><div style="flex:1"><div class="rowtitle">Data sharing</div><div class="rowsub">${state.thirdparty?'Sharing with partners: on':'Only what an order needs'}</div></div><span class="arw">›</span></div>
+    <div style="height:10px"></div>
+    <div class="tile" onclick="go('withdraw')"><div class="ic grey">↩️</div><div style="flex:1"><div class="rowtitle">Withdraw consent</div><div class="rowsub">As easy as giving it — one tap per purpose</div></div><span class="arw">›</span></div>
+    <div style="height:10px"></div>
+    <div class="tile" onclick="go('download')"><div class="ic grey">⬇️</div><div style="flex:1"><div class="rowtitle">Download my data</div><div class="rowsub">Get a copy of everything we hold</div></div><span class="arw">›</span></div>
+    <div style="height:10px"></div>
+    <div class="tile" onclick="go('delete')" style="border-color:#F2C9C9"><div class="ic" style="background:var(--danger-tint)">🗑️</div><div style="flex:1"><div class="rowtitle" style="color:var(--danger)">Delete my account & data</div><div class="rowsub">Erase everything, permanently</div></div><span class="arw">›</span></div>
+    <div style="height:16px"></div>
+    <div class="banner"><span class="bi">🔗</span><p>Prefer to manage this through a registered <b>Consent Manager</b>? <b style="color:var(--swiggy-dk)">Link one →</b></p></div>
+    <div style="height:20px"></div>
+  </div>`};
+
+SCREENS.permissions = {group:'Data Rights Centre',title:'11 · Manage permissions',
+  caption:`<b>Live permission management.</b> The same toggles from onboarding, now editable in-place with instant effect. Changing one purpose never breaks another — the promise of "granular" is kept post-signup, not just during it.`,
+  nav:[['Save changes','permsaved','trust'],['Back','dashboard','ghost']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="linkbtn" onclick="go('dashboard')" style="padding:0">‹</span><div class="h2">Manage permissions</div></div>
+    <div class="sub">Flip any switch. Changes apply immediately across the app.</div>
+    <div style="height:14px"></div>
+    ${trow('🛵','trust','Order fulfilment','Required to place & deliver orders.','__on',true)}
+    ${trow('📍','trust','Location · '+(state.locMode==='while'?'while using':'always')+' · '+(state.locPrecise?'precise':'approx'),state.loc?'On — used for nearby search & tracking.':'Off — set address manually.','loc',false)}
+    ${trow('✨','orange','Personalisation','Suggestions & fast reorder from history.','personalize',false)}
+    ${trow('🤝','grey','Partner data sharing','Beyond what a live order strictly needs.','thirdparty',false)}
+    <div style="height:6px"></div>
+    <div class="h2" style="font-size:16px;margin-top:6px">Offer channels</div>
+    <div style="height:10px"></div>
+    ${trow('🔔','orange','Push','','push',false)}
+    ${trow('💬','orange','SMS','','sms',false)}
+    ${trow('✉️','orange','Email','','email',false)}
+    ${trow('🟢','orange','WhatsApp','','whatsapp',false)}
+    <div class="foot"><button class="btn trust" onclick="go('permsaved')">Save changes</button></div>
+  </div>`};
+
+SCREENS.permsaved = {group:'Data Rights Centre',title:'11b · Saved',
+  caption:`<b>Success state.</b> Confirmation + a clear undo window. Every consent change is logged with a timestamp so there's an auditable trail — important for DPDP accountability.`,
+  nav:[['Back to Privacy Centre','dashboard','primary']],
+  render:()=>`<div class="pad center" style="padding-top:90px">
+    <div class="successmark">✓</div>
+    <div class="h2" style="margin-top:22px">Preferences updated</div>
+    <div class="sub">Your choices are live across Swiggy. We've logged this change on ${today()}.</div>
+    <div style="height:10px"></div>
+    <div class="banner" style="text-align:left"><span class="bi">🕘</span><p>Changed your mind? You can adjust anything again anytime — there's no lock-in.</p></div>
+    <div class="foot"><button class="btn primary" onclick="go('dashboard')">Back to Privacy Centre</button></div>
+  </div>`};
+
+SCREENS.withdraw = {group:'Data Rights Centre',title:'12 · Withdraw consent',
+  caption:`<b>Withdraw consent (§6(4)).</b> Withdrawal is as easy as consent — one tap per purpose, with an honest note on what changes. No dark patterns, no "contact us", no guilt-tripping copy.`,
+  nav:[['Withdraw selected','withdrawn','danger'],['Keep my settings','dashboard','ghost']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="linkbtn" onclick="go('dashboard')" style="padding:0">‹</span><div class="h2">Withdraw consent</div></div>
+    <div class="sub">Turn off any purpose you no longer want. We'll stop that processing and tell partners to stop too.</div>
+    <div style="height:14px"></div>
+    ${trow('✨','orange','Personalisation','We\'ll stop using your history for suggestions.','personalize',false)}
+    ${trow('🤝','grey','Partner data sharing','We\'ll share only what a live order strictly needs.','thirdparty',false)}
+    ${trow('🔔','orange','All marketing','','marketing',false)}
+    ${trow('📍','trust','Location','We\'ll switch to manual address entry.','loc',false)}
+    <div style="height:8px"></div>
+    <div class="banner warn"><span class="bi">ℹ️</span><p>You can still order after withdrawing — only the switched-off features pause. Required data for fulfilment stays until your orders are complete, then it's deleted per our retention policy.</p></div>
+    <div class="foot"><button class="btn danger" onclick="go('withdrawn')">Withdraw selected purposes</button>
+    <button class="linkbtn" style="display:block;margin:6px auto 0" onclick="go('dashboard')">Keep everything as is</button></div>
+  </div>`};
+
+SCREENS.withdrawn = {group:'Data Rights Centre',title:'12b · Withdrawn',
+  caption:`<b>Withdrawal confirmed.</b> Immediate effect + a transparent note that downstream processors are instructed to stop. Reversible, because withdrawing isn't a punishment.`,
+  nav:[['Done','dashboard','primary']],
+  render:()=>`<div class="pad center" style="padding-top:90px">
+    <div class="successmark" style="background:#FDECEC;color:var(--danger)">↩️</div>
+    <div class="h2" style="margin-top:22px">Consent withdrawn</div>
+    <div class="sub">Effective now. We've instructed our partners to stop the related processing within the required timeframe.</div>
+    <div style="height:10px"></div>
+    <div class="banner" style="text-align:left"><span class="bi">↺</span><p>Want a feature back? Turn its purpose on again anytime in the Privacy Centre.</p></div>
+    <div class="foot"><button class="btn primary" onclick="go('dashboard')">Done</button></div>
+  </div>`};
+
+SCREENS.download = {group:'Data Rights Centre',title:'13 · Download my data',
+  caption:`<b>Right to access / portability.</b> Clear scope (what's included), format, and an ETA. Async by design — the request is queued and the user is notified, matching how a real fiduciary fulfils access requests securely.`,
+  nav:[['Request my data','downloadsent','primary'],['Back','dashboard','ghost']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="linkbtn" onclick="go('dashboard')" style="padding:0">‹</span><div class="h2">Download my data</div></div>
+    <div class="sub">Get a machine-readable copy of everything we hold about you.</div>
+    <div style="height:16px"></div>
+    <div class="card"><div style="font-weight:700;margin-bottom:6px">What's included</div>
+      <div class="kv"><span class="l">Profile & addresses</span><span class="r">JSON</span></div>
+      <div class="kv"><span class="l">Order & payment history</span><span class="r">CSV</span></div>
+      <div class="kv"><span class="l">Consent & permission log</span><span class="r">JSON</span></div>
+      <div class="kv"><span class="l">Support conversations</span><span class="r">PDF</span></div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="banner"><span class="bi">📧</span><p>We'll prepare a secure, password-protected file and send a download link to your registered contact. Usually ready within 48 hours.</p></div>
+    <div class="foot"><button class="btn primary" onclick="go('downloadsent')">Request my data</button></div>
+  </div>`};
+
+SCREENS.downloadsent = {group:'Data Rights Centre',title:'13b · Request received',
+  caption:`<b>Access request queued.</b> Honest status (not a fake instant download), with a request ID for follow-up. Sets correct expectations and creates an audit trail.`,
+  nav:[['Back to Privacy Centre','dashboard','primary']],
+  render:()=>`<div class="pad center" style="padding-top:90px">
+    <div class="successmark">⬇️</div>
+    <div class="h2" style="margin-top:22px">We're preparing your data</div>
+    <div class="sub">Request <b>#DP-4821</b> received on ${today()}. We'll send a secure link to your registered email within 48 hours.</div>
+    <div style="height:10px"></div>
+    <div class="banner" style="text-align:left"><span class="bi">🔐</span><p>The file is encrypted. Only you, via your verified contact, can open it.</p></div>
+    <div class="foot"><button class="btn primary" onclick="go('dashboard')">Back to Privacy Centre</button></div>
+  </div>`};
+
+SCREENS.delete = {group:'Data Rights Centre',title:'14 · Delete account',
+  caption:`<b>Right to erasure (§12).</b> Full consequences shown up front, a typed confirmation to prevent accidents, and an honest note on lawful retention (e.g. tax/invoice records). Serious action, respectful UX — no dark patterns pushing "keep account".`,
+  nav:[['Continue to confirm','deleteconfirm','danger'],['Cancel','dashboard','ghost']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="linkbtn" onclick="go('dashboard')" style="padding:0">‹</span><div class="h2">Delete account & data</div></div>
+    <div class="sub">This permanently erases your account. Please read what happens.</div>
+    <div style="height:16px"></div>
+    <div class="card">
+      <div class="kv"><span class="l">🗑️ Profile, addresses & preferences</span><span class="r" style="color:var(--danger);font-weight:700">Erased</span></div>
+      <div class="kv"><span class="l">🗑️ Order history & saved cards</span><span class="r" style="color:var(--danger);font-weight:700">Erased</span></div>
+      <div class="kv"><span class="l">🗑️ All consent records</span><span class="r" style="color:var(--danger);font-weight:700">Erased</span></div>
+      <div class="kv"><span class="l">🧾 Invoices needed by law</span><span class="r" style="color:var(--ink-2)">Kept 8 yrs*</span></div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="banner warn"><span class="bi">⚠️</span><p><b>This can't be undone.</b> *We must retain certain billing records for tax law. They're isolated, unused for anything else, and deleted when the legal period ends.</p></div>
+    <div class="foot"><button class="btn danger" onclick="go('deleteconfirm')">Continue to delete</button>
+    <button class="linkbtn" style="display:block;margin:6px auto 0" onclick="go('dashboard')">Cancel — keep my account</button></div>
+  </div>`};
+
+SCREENS.deleteconfirm = {group:'Data Rights Centre',title:'14b · Confirm delete',
+  caption:`<b>Friction where it matters.</b> A deliberate confirm step (type DELETE) — friction is <i>good</i> here because it protects the user, unlike the bad friction we removed from consent. Grace period lets a mistaken delete be undone.`,
+  nav:[['Delete permanently','deleted','danger'],['Go back','delete','ghost']],
+  render:()=>`<div class="pad" style="padding-top:14px">
+    <div style="display:flex;align-items:center;gap:10px"><span class="linkbtn" onclick="go('delete')" style="padding:0">‹</span><div class="h2">One last check</div></div>
+    <div class="sub">Type <b>DELETE</b> to confirm. Your account enters a 14-day grace period — cancel anytime before then to restore it.</div>
+    <div style="height:16px"></div>
+    <div class="card" style="text-align:center;letter-spacing:.3em;font-weight:800;font-size:20px;color:var(--danger);border-color:#F2C9C9">D E L E T E</div>
+    <div style="height:12px"></div>
+    <div class="banner"><span class="bi">🕊️</span><p>During the grace period nothing is processed. After 14 days, deletion is final and irreversible.</p></div>
+    <div class="foot"><button class="btn danger" onclick="go('deleted')">Delete permanently</button>
+    <button class="linkbtn" style="display:block;margin:6px auto 0" onclick="go('delete')">Go back</button></div>
+  </div>`};
+
+SCREENS.deleted = {group:'Data Rights Centre',title:'15 · Deletion scheduled',
+  caption:`<b>Final confirmation + undo window.</b> Closes the erasure loop with a request ID, a clear final date, and a reversible grace period. The complete happy-path ends here.`,
+  nav:[['Restart the flow ↺','splash','primary']],
+  render:()=>`<div class="pad center" style="padding-top:80px">
+    <div class="successmark" style="background:#FDECEC;color:var(--danger)">✓</div>
+    <div class="h2" style="margin-top:22px">Account deletion scheduled</div>
+    <div class="sub">Request <b>#ER-1907</b>. Your data will be permanently erased on <b>${plus14()}</b>. You'll get a confirmation once it's done.</div>
+    <div style="height:12px"></div>
+    <div class="banner" style="text-align:left"><span class="bi">↺</span><p>Changed your mind? Log in before ${plus14()} to cancel and restore your account instantly.</p></div>
+    <div style="height:14px"></div>
+    <p class="tiny center">You can also raise concerns with the Data Protection Board of India if you feel your rights weren't honoured.</p>
+    <div class="foot"><button class="btn primary" onclick="go('splash')">↺ Replay prototype from start</button></div>
+  </div>`};
+
+/* ---- date helpers ---- */
+function today(){return new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function plus14(){const d=new Date();d.setDate(d.getDate()+14);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const ORDER = ['splash','login','otp','notice','purpose','location','marketing','agegate','parental','home','dashboard','permissions','permsaved','withdraw','withdrawn','download','downloadsent','delete','deleteconfirm','deleted'];
+
+function paint(){
+  const s = SCREENS[current];
+  // status bar
+  const sb = document.getElementById('statusbar');
+  sb.className = 'statusbar'+(DARK_STATUS.has(current)?' dark':'');
+  // view
+  const view = document.getElementById('view');
+  view.innerHTML = s.render();
+  view.scrollTop = 0;
+
+  // OS-style native permission dialog for location
+  if(current==='location' && SCREENS.location._os){
+    const kind = SCREENS.location._os;
+    const os = el(`<div class="os"><div class="oscard">
+      <h4>Allow "Swiggy" to use your location?</h4>
+      <p>${kind==='precise'?'Precise location while you use the app. Used for nearby search and live delivery tracking.':'Approximate location only. Swiggy will see your general area.'}</p>
+      <div class="osrow">
+        <button class="mute" onclick="dismissOS()">Don't allow</button>
+        <button onclick="grantOS('${kind}')">Allow</button>
+      </div></div></div>`);
+    document.querySelector('.screen').appendChild(os);
+  }
+
+  // caption + nav chips
+  document.getElementById('caption').innerHTML = s.caption;
+  const nh = document.getElementById('navhint');
+  nh.innerHTML = `<span class="chip"><b>${s.group}</b></span>` +
+     s.nav.map(n=>`<span class="chip">${n[0]}</span>`).join('');
+
+  // rail active
+  document.querySelectorAll('#flowlist button').forEach(b=>{
+    b.classList.toggle('on', b.dataset.id===current);
+  });
+}
+SCREENS.location._os = null;
+function dismissOS(){ SCREENS.location._os=null; go('marketing'); }
+function grantOS(kind){ state.loc=true; state.locMode='while'; state.locPrecise=(kind==='precise'); SCREENS.location._os=null; go('marketing'); }
+
+/* build rail */
+function buildRail(){
+  const list = document.getElementById('flowlist');
+  let lastGroup=''; let html='';
+  ORDER.forEach((id,i)=>{
+    const s=SCREENS[id];
+    if(s.group!==lastGroup){ html+=`<div class="grp">${s.group}</div>`; lastGroup=s.group; }
+    html+=`<button data-id="${id}" onclick="go('${id}')"><span class="num">${(i+1)}</span>${s.title.replace(/^\d+[a-z]?\s·\s/,'')}</button>`;
+  });
+  list.innerHTML=html;
+}
+
+/* ============================================================
+   INTERNAL DASHBOARD (mode 2)
+   ============================================================ */
+function buildDash(){
+  const line = (pts,color)=>{
+    const w=280,h=90; const max=Math.max(...pts),min=Math.min(...pts);
+    const xs=i=>10+i*(w-20)/(pts.length-1);
+    const ys=v=>h-8-((v-min)/(max-min||1))*(h-20);
+    const d=pts.map((v,i)=>`${i?'L':'M'}${xs(i).toFixed(1)},${ys(v).toFixed(1)}`).join(' ');
+    const area=`${d} L${xs(pts.length-1)},${h} L${xs(0)},${h} Z`;
+    return `<svg viewBox="0 0 ${w} ${h}"><path d="${area}" fill="${color}" opacity=".10"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  };
+  const bars=(vals,labels,color)=>{
+    const w=280,h=110,bw=(w-20)/vals.length; const max=Math.max(...vals);
+    let r='';vals.forEach((v,i)=>{const bh=(v/max)*(h-28);r+=`<rect x="${10+i*bw+6}" y="${h-20-bh}" width="${bw-12}" height="${bh}" rx="5" fill="${color}"/><text x="${10+i*bw+bw/2}" y="${h-6}" font-size="9" fill="#8A8178" text-anchor="middle">${labels[i]}</text>`;});
+    return `<svg viewBox="0 0 ${w} ${h}">${r}</svg>`;
+  };
+  const donut=(pct,color)=>{
+    const r=34,c=2*Math.PI*r;
+    return `<svg viewBox="0 0 90 90" style="width:110px;margin:0 auto"><circle cx="45" cy="45" r="${r}" fill="none" stroke="#EAE4DB" stroke-width="11"/><circle cx="45" cy="45" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}" transform="rotate(-90 45 45)"/><text x="45" y="50" text-anchor="middle" font-size="17" font-weight="800" fill="#16130F">${pct}%</text></svg>`;
+  };
+
+  document.getElementById('dashStage').innerHTML = `
+  <div class="dash">
+    <div class="dashhead">
+      <div><h2>Privacy & Consent Ops Dashboard</h2><p class="tiny">DPDP compliance + trust health · updated hourly</p></div>
+      <div class="filters"><span>Last 30 days ▾</span><span>India ▾</span><span>All cohorts ▾</span></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Consent Acceptance</div><div class="val">83.4%</div><div class="dlt up">▲ 11.2 pts vs old flow</div></div>
+      <div class="kpi"><div class="lbl">Granular Opt-in Depth</div><div class="val">2.7<span style="font-size:15px;color:#8A8178">/5</span></div><div class="dlt up">▲ purposes per user</div></div>
+      <div class="kpi"><div class="lbl">Withdrawal Rate</div><div class="val">1.9%</div><div class="dlt up">▼ 0.4 pts (healthy, low)</div></div>
+      <div class="kpi"><div class="lbl">Privacy Complaints</div><div class="val">37</div><div class="dlt up">▼ 46% MoM</div></div>
+    </div>
+    <div class="charts">
+      <div class="chartcard"><h4>Consent acceptance rate</h4><div class="cd">% completing onboarding with ≥1 optional purpose</div>${line([71,73,72,76,79,81,83],'#0E8A6B')}<div class="legend"><span><i class="dot" style="background:#0E8A6B"></i>Redesigned flow · trending up</span></div></div>
+      <div class="chartcard"><h4>Consent withdrawals</h4><div class="cd">Daily withdrawals — low & stable signals trust, not fear</div>${line([120,98,110,90,84,79,72],'#FC8019')}<div class="legend"><span><i class="dot" style="background:#FC8019"></i>Withdrawals/day</span></div></div>
+      <div class="chartcard"><h4>Data requests (access + deletion)</h4><div class="cd">Weekly self-service requests via Privacy Centre</div>${bars([420,510,480,560,610,540,590],['W1','W2','W3','W4','W5','W6','W7'],'#0E8A6B')}<div class="legend"><span><i class="dot" style="background:#0E8A6B"></i>Download</span><span><i class="dot" style="background:#FC8019"></i>Deletion</span></div></div>
+      <div class="chartcard"><h4>Permission opt-in by purpose</h4><div class="cd">Share of users enabling each optional purpose</div>${bars([88,71,54,63,41],['Loc','Person','Share','Push','WA'],'#FC8019')}<div class="legend"><span>Location · Personalise · Sharing · Push · WhatsApp</span></div></div>
+      <div class="chartcard"><h4>Support tickets — privacy tag</h4><div class="cd">"Can't find how to delete / stop messages" tickets</div>${line([340,300,260,210,160,130,110],'#D64545')}<div class="legend"><span><i class="dot" style="background:#D64545"></i>Falling as self-service lands</span></div></div>
+      <div class="chartcard"><h4>DAU & D30 retention health</h4><div class="cd">Guardrail: privacy UX must not dent engagement</div>
+        <div style="display:flex;gap:18px;align-items:center;justify-content:center">${donut(96,'#0E8A6B')}<div><div style="font-weight:800;font-size:22px">–0.3%</div><div class="tiny">DAU vs control<br>(inside guardrail)</div></div></div></div>
+    </div>
+    <div style="margin-top:18px;padding:16px;background:var(--wash);border:1px solid var(--line);border-radius:14px">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:6px">How to read this board</div>
+      <p class="tiny" style="line-height:1.7">
+      <b>North Star</b> — % of active users who trust us with ≥1 optional purpose <i>and</i> stay retained (consent that sticks, not consent that's tricked). &nbsp;
+      <b>Guardrails</b> — DAU / D30 retention must not fall &gt;1% and complaint volume must trend down. &nbsp;
+      <b>Watch</b> — a spike in withdrawals right after a release usually means a new bundling bug or a mistimed prompt, not genuine churn.</p>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   MODE SWITCH + INIT
+   ============================================================ */
+document.querySelectorAll('#modeSeg button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const app=b.dataset.mode==='app';
+    document.getElementById('appStage').style.display=app?'grid':'none';
+    document.getElementById('dashStage').style.display=app?'none':'block';
+    if(!app) buildDash();
+  });
+});
+
+buildRail();
+paint();
+</script>
+</body>
+</html>
